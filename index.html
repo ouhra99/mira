@@ -11,10 +11,12 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Mira: Try On Outfits">
 <meta property="og:description" content="Your whole wardrobe in your pocket, mixed into outfits, and shown on you with AI try-on. Free for iPhone.">
-<meta property="og:image" content="images/share.jpg">
+<meta property="og:url" content="https://miratry.it.com/">
+<meta property="og:image" content="https://miratry.it.com/images/share.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://miratry.it.com/">
 <link rel="icon" type="image/png" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="preload" href="images/bodoni-moda.woff2" as="font" type="font/woff2" crossorigin>
@@ -331,6 +333,7 @@
       <a href="support.html">Support</a>
       <a href="privacy-policy.html">Privacy Policy</a>
     </nav>
+    <p class="legal">This page counts visits anonymously: the day, the type of device (such as iPhone) and taps on the App Store button. Your browser keeps only the date of your last visit, and nothing that identifies you is collected.</p>
     <p class="legal">Apple and the Apple logo are trademarks of Apple Inc., registered in the U.S. and other countries. App Store is a service mark of Apple Inc.</p>
   </div>
 </footer>
@@ -359,6 +362,77 @@
     box.addEventListener("pointercancel", () => { dragging = false; });
     range.addEventListener("input", () => show(range.value));
   });
+
+  // Visit counter, in Firestore (project mira-6fced). Two collections, each
+  // with one document per day (New York time) and one called all-time:
+  // - website-visits: each opening of the page adds 1 to views; the first
+  //   opening of the day in a browser also adds 1 to visitors (all-time:
+  //   the first ever); each App Store button tap adds 1 to appStoreTaps.
+  // - website-devices: each opening adds 1 to its kind of device.
+  // Only the kind of device is sent, worked out here; the browser keeps only
+  // the date of its last visit. Search-engine robots aren't counted, and
+  // only the Firebase addresses count, not the GitHub Pages copy.
+  (() => {
+    const counted = ["miratry.it.com", "mira-6fced.web.app", "mira-6fced.firebaseapp.com"];
+    if (!counted.includes(location.hostname)) return;
+
+    const agent = navigator.userAgent;
+    if (/bot\/|bot;|\+https?:|crawler|spider|headless|lighthouse/i.test(agent)) return;
+    const device =
+      /iPhone|iPod/.test(agent) ? "iPhone"
+      // iPads describe themselves as Macs, but Macs have no touch screen.
+      : /iPad/.test(agent) || (/Macintosh/.test(agent) && navigator.maxTouchPoints > 1) ? "iPad"
+      : /Android/.test(agent) ? "Android"
+      : /Macintosh/.test(agent) ? "Mac"
+      : /Windows/.test(agent) ? "Windows"
+      : "Other";
+
+    const firestore = "https://firestore.googleapis.com/v1/";
+    const documents = "projects/mira-6fced/databases/(default)/documents";
+    const date = Object.fromEntries(
+      new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" })
+        .formatToParts(new Date())
+        .map((part) => [part.type, part.value])
+    );
+    const today = `${date.year}-${date.month}-${date.day}`;
+
+    // Adds 1 to the named counters of each document ("collection/id"),
+    // creating it if needed. keepalive lets a tap still count when the page
+    // is being left.
+    const add = (counters, keepalive = false) => {
+      const writes = Object.entries(counters).map(([path, fields]) => ({
+        update: { name: `${documents}/${path}` },
+        updateMask: { fieldPaths: [] },
+        updateTransforms: fields.map((field) => ({ fieldPath: field, increment: { integerValue: "1" } })),
+      }));
+      fetch(`${firestore}${documents}:commit`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ writes }),
+        keepalive,
+      }).catch(() => {});
+    };
+
+    let lastVisit;
+    try {
+      lastVisit = localStorage.getItem("mira-last-visit") ?? "";
+      localStorage.setItem("mira-last-visit", today);
+    } catch {
+      lastVisit = today; // This browser can't remember visits: count the view only.
+    }
+    add({
+      [`website-visits/${today}`]: lastVisit === today ? ["views"] : ["views", "visitors"],
+      "website-visits/all-time": lastVisit === "" ? ["views", "visitors"] : ["views"],
+      [`website-devices/${today}`]: [device],
+      "website-devices/all-time": [device],
+    });
+
+    document.querySelectorAll('a[href^="https://apps.apple.com/"]').forEach((link) => {
+      link.addEventListener("click", () =>
+        add({ [`website-visits/${today}`]: ["appStoreTaps"], "website-visits/all-time": ["appStoreTaps"] }, true)
+      );
+    });
+  })();
 </script>
 </body>
 </html>
