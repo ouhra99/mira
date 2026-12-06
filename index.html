@@ -129,6 +129,21 @@
   .tryon .big { width: 56%; box-shadow: var(--shadow); }
   .arrow { color: var(--muted); font-size: 22px; align-self: center; }
 
+  /* New in 1.1: the demo video beside the new features */
+  .new .wrap { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); grid-template-areas: "video head" "video list"; column-gap: 56px; }
+  .new-head { grid-area: head; align-self: end; }
+  .new-head h2 { text-wrap: balance; }
+  .demo-col { grid-area: video; align-self: center; margin: 0; }
+  .demo { position: relative; width: 100%; max-width: 320px; margin: 0 auto; aspect-ratio: 9 / 16; border: 10px solid #1A1918; border-radius: 46px; background: #1A1918; box-shadow: var(--shadow), 0 0 0 1px rgba(255, 255, 255, 0.06); overflow: hidden; }
+  .demo video { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 36px; }
+  .demo button { position: absolute; right: 14px; bottom: 14px; width: 42px; height: 42px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.92); color: #1A1918; display: grid; place-items: center; cursor: pointer; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2); }
+  .demo button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  .demo-col .note { text-align: center; }
+  .features { grid-area: list; align-self: start; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 32px; }
+  .features div { background: var(--card); border-radius: var(--radius); padding: 22px 20px; }
+  .features h3 { font-size: 20px; }
+  .features p { color: var(--muted); margin: 8px 0 0; font-size: 15px; }
+
   /* Why Mira */
   .why { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 44px; text-align: left; }
   .why div { background: var(--card); border-radius: var(--radius); padding: 26px 22px; }
@@ -158,10 +173,14 @@
     .compare, .compare-caption { margin-left: auto; margin-right: auto; }
     .step:nth-child(even) .visual { order: 0; }
     .step { padding: 26px; gap: 28px; }
+    .new .wrap { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "video" "list"; row-gap: 36px; }
+    .new-head { text-align: center; }
+    .new-head .lead { margin-left: auto; margin-right: auto; }
+    .features { margin-top: 0; }
     .why { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   @media (max-width: 560px) {
-    .why, .looks { grid-template-columns: minmax(0, 1fr); }
+    .why, .looks, .features { grid-template-columns: minmax(0, 1fr); }
     .looks .look:nth-child(n+2) { display: none; }
     section { padding: 52px 0; }
     .step { padding: 22px; }
@@ -202,6 +221,50 @@
           <input type="range" min="0" max="100" value="50" aria-label="Compare before and after">
         </div>
         <p class="compare-caption">Drag to compare. Try-ons show the look, not the fit.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="new" id="new">
+    <div class="wrap">
+      <div class="new-head">
+        <p class="eyebrow">New in Mira 1.1</p>
+        <h2>Help getting dressed, every day</h2>
+        <p class="lead">Watch Mira put an outfit on a photo in seconds. Now it also plans your days, answers “what should I wear?” and packs for your trips.</p>
+      </div>
+      <figure class="demo-col">
+        <div class="demo">
+          <video src="images/demo-1-1.mp4" poster="images/demo-1-1-poster.webp" width="720" height="1280" muted loop playsinline preload="none"
+            aria-label="Demo: a woman’s photo goes into Mira, she picks an outfit, and Mira shows her wearing it. Then Today’s outfit for the weather, Ask Mira and a trip’s packing list."></video>
+          <button type="button" aria-label="Play the demo"></button>
+        </div>
+        <figcaption class="note">The model and pictures in this demo were made with AI.</figcaption>
+      </figure>
+      <div class="features">
+        <div>
+          <h3>Today’s outfit</h3>
+          <p>The forecast, and an outfit from your own clothes that suits it.</p>
+        </div>
+        <div>
+          <h3>Ask Mira</h3>
+          <p>Your AI stylist. Ask what to wear, typed or by voice, and get outfits from your wardrobe.</p>
+        </div>
+        <div>
+          <h3>Calendar</h3>
+          <p>Plan outfits for the week, mark what you wore, and get a reminder in the morning.</p>
+        </div>
+        <div>
+          <h3>Trips</h3>
+          <p>Mira plans outfits for the weather where you’re going and makes your packing list.</p>
+        </div>
+        <div>
+          <h3>Wishlist and cleanout</h3>
+          <p>Try pieces on before you buy them, and spot what you haven’t worn in 60 days.</p>
+        </div>
+        <div>
+          <h3>Save and share</h3>
+          <p>Keep your favourite try-ons in Photos, or send them to a friend.</p>
+        </div>
       </div>
     </div>
   </section>
@@ -361,6 +424,34 @@
     box.addEventListener("pointerup", () => { dragging = false; });
     box.addEventListener("pointercancel", () => { dragging = false; });
     range.addEventListener("input", () => show(range.value));
+  });
+
+  // The 1.1 demo plays, silently, while it's on screen, unless the visitor
+  // prefers reduced motion. The button pauses or plays it; once paused by
+  // hand, it stays paused.
+  document.querySelectorAll(".demo").forEach((demo) => {
+    const video = demo.querySelector("video");
+    const button = demo.querySelector("button");
+    const icon = (shape) => `<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">${shape}</svg>`;
+    const playIcon = icon('<path d="M4 2.5v11l9.5-5.5z" fill="currentColor"/>');
+    const pauseIcon = icon('<path d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z" fill="currentColor"/>');
+    let wanted = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const update = () => {
+      button.innerHTML = video.paused ? playIcon : pauseIcon;
+      button.setAttribute("aria-label", video.paused ? "Play the demo" : "Pause the demo");
+    };
+    video.addEventListener("play", update);
+    video.addEventListener("pause", update);
+    button.addEventListener("click", () => {
+      wanted = video.paused;
+      if (wanted) video.play().catch(() => {});
+      else video.pause();
+    });
+    new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting && wanted) video.play().catch(() => {});
+      else if (!entry.isIntersecting) video.pause();
+    }, { threshold: 0.35 }).observe(video);
+    update();
   });
 
   // Visit counter, in Firestore (project mira-6fced). Two collections, each
