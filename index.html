@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mira: Try On Outfits — your wardrobe, on you</title>
-<meta name="description" content="Mira puts your whole wardrobe in your pocket, mixes it into outfits, and shows them on a photo of you with AI try-on. Free to download for iPhone.">
+<meta name="description" content="Mira puts your whole wardrobe in your pocket, mixes it into outfits, and shows them on a photo of you with AI try-on. Even clothes from a shop, before you buy them. Free to download for iPhone.">
 <meta name="apple-itunes-app" content="app-id=6837491453">
 <meta name="theme-color" content="#F7F5F2" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#141312" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Mira: Try On Outfits">
-<meta property="og:description" content="Your whole wardrobe in your pocket, mixed into outfits, and shown on you with AI try-on. Free for iPhone.">
+<meta property="og:description" content="Your whole wardrobe in your pocket, mixed into outfits, and shown on you with AI try-on. Try on clothes from any shop before you buy. Free for iPhone.">
 <meta property="og:url" content="https://miratry.it.com/">
 <meta property="og:image" content="https://miratry.it.com/images/share.jpg">
 <meta property="og:image:width" content="1200">
@@ -129,8 +129,37 @@
   .tryon .big { width: 56%; box-shadow: var(--shadow); }
   .arrow { color: var(--muted); font-size: 22px; align-self: center; }
 
-  /* New in 1.1: the demo video beside the new features */
-  .new .wrap { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); grid-template-areas: "video head" "video list"; column-gap: 56px; }
+  /* New in 1.2: try on before you buy. A pasted link, three pieces from a
+     shop to tap, and the model wearing the one tapped. */
+  .buy .wrap { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); grid-template-areas: "demo head" "demo steps"; column-gap: 56px; }
+  .buy-head { grid-area: head; align-self: end; }
+  .buy-head h2 { text-wrap: balance; }
+  .shop-col { grid-area: demo; align-self: center; margin: 0; }
+  .shop-col .note { text-align: center; text-wrap: balance; max-width: 420px; margin-left: auto; margin-right: auto; }
+  .shop-demo { background: var(--card); border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow); width: 100%; max-width: 420px; margin: 0 auto; }
+  .paste { display: flex; align-items: center; gap: 10px; background: var(--bg); border-radius: 999px; padding: 6px 6px 6px 14px; font-size: 14px; color: var(--muted); }
+  .paste svg { flex: none; }
+  .paste .link { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .paste .paste-button { flex: none; background: var(--ink); color: var(--on-ink); font-size: 13px; font-weight: 600; padding: 7px 14px; border-radius: 999px; }
+  .worn { position: relative; aspect-ratio: 3 / 4; border-radius: 16px; overflow: hidden; background: var(--chip); margin-top: 12px; }
+  .worn > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.45s ease; }
+  .worn > img.shown { opacity: 1; }
+  .worn .tag { position: absolute; top: 12px; right: 12px; padding: 5px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; background: #B4553A; color: #fff; }
+  .worn .inset { position: absolute; left: 12px; bottom: 12px; width: 26%; border-radius: 10px; border: 2px solid #fff; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25); }
+  .worn .inset img { border-radius: 8px; aspect-ratio: 3 / 4; object-fit: cover; }
+  .pieces { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+  .pieces button { appearance: none; -webkit-appearance: none; border: 0; margin: 0; padding: 0 0 9px; background: var(--bg); border-radius: 14px; overflow: hidden; cursor: pointer; color: var(--text); font: inherit; font-size: 13px; font-weight: 600; line-height: 1.3; box-shadow: inset 0 0 0 2px transparent; transition: box-shadow 0.2s ease; }
+  .pieces button img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; margin-bottom: 8px; }
+  .pieces button[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--accent); }
+  .pieces button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .buy-steps { grid-area: steps; align-self: start; list-style: none; padding: 0; margin: 32px 0 0; display: grid; gap: 12px; counter-reset: step; }
+  .buy-steps li { position: relative; background: var(--card); border-radius: var(--radius); padding: 18px 20px 18px 66px; }
+  .buy-steps li::before { counter-increment: step; content: counter(step); position: absolute; left: 20px; top: 19px; width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 15px; font-weight: 700; display: grid; place-items: center; }
+  .buy-steps h3 { font-size: 20px; }
+  .buy-steps p { color: var(--muted); margin: 4px 0 0; font-size: 15px; }
+
+  /* Every day (new in 1.1): the demo video beside the features */
+  .new .wrap { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); grid-template-areas: "head video" "list video"; column-gap: 56px; }
   .new-head { grid-area: head; align-self: end; }
   .new-head h2 { text-wrap: balance; }
   .demo-col { grid-area: video; align-self: center; margin: 0; }
@@ -173,6 +202,10 @@
     .compare, .compare-caption { margin-left: auto; margin-right: auto; }
     .step:nth-child(even) .visual { order: 0; }
     .step { padding: 26px; gap: 28px; }
+    .buy .wrap { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "demo" "steps"; row-gap: 36px; }
+    .buy-head { text-align: center; }
+    .buy-head .lead { margin-left: auto; margin-right: auto; }
+    .buy-steps { margin-top: 0; width: 100%; max-width: 520px; justify-self: center; }
     .new .wrap { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "video" "list"; row-gap: 36px; }
     .new-head { text-align: center; }
     .new-head .lead { margin-left: auto; margin-right: auto; }
@@ -202,7 +235,7 @@
       <div>
         <p class="eyebrow">For iPhone · Free to download</p>
         <h1>See your clothes on you.</h1>
-        <p class="lead">Mira puts your whole wardrobe in your pocket, mixes it into outfits, and shows you wearing them, before you get dressed.</p>
+        <p class="lead">Mira puts your whole wardrobe in your pocket, mixes it into outfits, and shows you wearing them. Even clothes from a shop, before you buy them.</p>
         <a class="badge" href="https://apps.apple.com/us/app/mira-try-on-outfits/id6837491453" aria-label="Download Mira on the App Store">
           <picture>
             <source srcset="images/app-store-badge-white.svg" media="(prefers-color-scheme: dark)">
@@ -225,10 +258,56 @@
     </div>
   </section>
 
+  <section class="buy" id="try-before-you-buy">
+    <div class="wrap">
+      <div class="buy-head">
+        <p class="eyebrow">New in Mira 1.2</p>
+        <h2>Try it on before you buy it</h2>
+        <p class="lead">Seen something you like in a shop? Paste its link into Mira and see it on you, before you spend a thing.</p>
+      </div>
+      <figure class="shop-col">
+        <div class="shop-demo">
+          <div class="paste">
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.6 9.4a2.6 2.6 0 0 0 3.7 0l2.4-2.4a2.6 2.6 0 0 0-3.7-3.7l-.9.9M9.4 6.6a2.6 2.6 0 0 0-3.7 0L3.3 9a2.6 2.6 0 0 0 3.7 3.7l.9-.9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            <span class="link">https://…/red-satin-midi-dress</span>
+            <span class="paste-button" aria-hidden="true">Paste</span>
+          </div>
+          <div class="worn">
+            <img class="shown" src="images/buy-on-dress.webp" alt="The woman from the photo wearing a red satin midi dress, an AI try-on" width="717" height="960" loading="lazy">
+            <img src="images/buy-on-skirt.webp" alt="The same woman in a brown suede mini skirt, an AI try-on" width="717" height="960" loading="lazy">
+            <img src="images/buy-on-jacket.webp" alt="The same woman in a black leather biker jacket, an AI try-on" width="717" height="960" loading="lazy">
+            <span class="tag">On you</span>
+            <div class="inset"><img src="images/buy-photo.webp" alt="Her original photo, in a white crop top and shorts" loading="lazy"></div>
+          </div>
+          <div class="pieces">
+            <button type="button" aria-pressed="true" data-link="https://…/red-satin-midi-dress"><img src="images/buy-piece-dress.webp" alt="" loading="lazy">Satin dress</button>
+            <button type="button" aria-pressed="false" data-link="https://…/brown-suede-mini-skirt"><img src="images/buy-piece-skirt.webp" alt="" loading="lazy">Suede skirt</button>
+            <button type="button" aria-pressed="false" data-link="https://…/black-leather-biker-jacket"><img src="images/buy-piece-jacket.webp" alt="" loading="lazy">Leather jacket</button>
+          </div>
+        </div>
+        <figcaption class="note">Tap a piece to see it on her. Example pictures made with AI. Try-ons show the look, not the fit.</figcaption>
+      </figure>
+      <ol class="buy-steps">
+        <li>
+          <h3>Copy the link</h3>
+          <p>Of any piece, from a shop’s website or app.</p>
+        </li>
+        <li>
+          <h3>Paste it into Mira</h3>
+          <p>Under “Try on before you buy” on Today. Mira finds the piece’s photos, and you pick one.</p>
+        </li>
+        <li>
+          <h3>See it on you</h3>
+          <p>It waits in your wishlist, ready to try on alone or with your own clothes.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
   <section class="new" id="new">
     <div class="wrap">
       <div class="new-head">
-        <p class="eyebrow">New in Mira 1.1</p>
+        <p class="eyebrow">Every day</p>
         <h2>Help getting dressed, every day</h2>
         <p class="lead">Watch Mira put an outfit on a photo in seconds. Now it also plans your days, answers “what should I wear?” and packs for your trips.</p>
       </div>
@@ -423,6 +502,33 @@
     box.addEventListener("pointerup", () => { dragging = false; });
     box.addEventListener("pointercancel", () => { dragging = false; });
     range.addEventListener("input", () => show(range.value));
+  });
+
+  // Try before you buy: tapping a piece shows her wearing it and puts its
+  // link in the field. Until a piece is tapped, they take turns while the
+  // display is on screen, unless the visitor prefers reduced motion.
+  document.querySelectorAll(".shop-demo").forEach((demo) => {
+    const pieces = [...demo.querySelectorAll(".pieces button")];
+    const pictures = [...demo.querySelectorAll(".worn > img")];
+    const link = demo.querySelector(".link");
+    let current = 0;
+    let turns = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let timer;
+    const show = (index) => {
+      current = index;
+      pieces.forEach((piece, i) => piece.setAttribute("aria-pressed", String(i === index)));
+      pictures.forEach((picture, i) => picture.classList.toggle("shown", i === index));
+      link.textContent = pieces[index].dataset.link;
+    };
+    pieces.forEach((piece, index) => piece.addEventListener("click", () => {
+      turns = false;
+      clearInterval(timer);
+      show(index);
+    }));
+    new IntersectionObserver(([entry]) => {
+      clearInterval(timer);
+      if (entry.isIntersecting && turns) timer = setInterval(() => show((current + 1) % pieces.length), 2600);
+    }, { threshold: 0.4 }).observe(demo);
   });
 
   // The 1.1 demo plays, silently, while it's on screen, unless the visitor
